@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>โปรแกรมคำนวณก๊าซเรือนกระจก - ระบบ Tracking</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Sarabun', 'Segoe UI', Tahoma, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+      overflow: hidden;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #1976d2 0%, #1565c0 100%);
+      color: white;
+      padding: 30px;
+      text-align: center;
+    }
+
+    .header h1 {
+      font-size: 28px;
+      margin-bottom: 10px;
+    }
+
+    .content {
+      padding: 30px;
+    }
+
+    .month-selector {
+      background: #e3f2fd;
+      padding: 20px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      display: flex;
+      gap: 15px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .month-selector label {
+      font-weight: bold;
+      font-size: 14px;
+    }
+
+    .month-selector select {
+      padding: 8px 12px;
+      border: 2px solid #1976d2;
+      border-radius: 6px;
+      font-size: 14px;
+      background: white;
+      cursor: pointer;
+    }
+
+    .scope-selector {
+      background: #fff3e0;
+      padding: 20px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    .scope-selector h3 {
+      margin-bottom: 15px;
+      color: #e65100;
+    }
+
+    .scope-buttons {
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .scope-btn {
+      padding: 12px 30px;
+      font-size: 16px;
+      font-weight: bold;
+      border: 3px solid #e0e0e0;
+      border-radius: 8px;
+      cursor: pointer;
+      background: white;
+      transition: all 0.3s;
+      min-width: 150px;
+    }
+
+    .scope-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+
+    .scope-btn.active {
+      border-color: #1976d2;
+      background: linear-gradient(135deg, #2196F3 0%, #1976d2 100%);
+      color: white;
+    }
+
+    .scope-btn.scope1.active {
+      border-color: #2196F3;
+      background: linear-gradient(135deg, #2196F3 0%, #1976d2 100%);
+    }
+
+    .scope-btn.scope2.active {
+      border-color: #FF9800;
+      background: linear-gradient(135deg, #FF9800 0%, #F57C00 100%);
+    }
+
+    .scope-btn.scope3.active {
+      border-color: #4CAF50;
+      background: linear-gradient(135deg, #4CAF50 0%, #388E3C 100%);
+    }
+
+    .scope-section {
+      display: none;
+      margin: 25px 0;
+      animation: fadeIn 0.5s;
+    }
+
+    .scope-section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .scope-title {
+      padding: 15px 20px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      font-size: 20px;
+      font-weight: bold;
+      border-left: 5px solid;
+    }
+
+    .scope1-title {
+      background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+      border-left-color: #2196F3;
+      color: #1565c0;
+    }
+
+    .scope2-title {
+      background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 100%);
+      border-left-color: #FF9800;
+      color: #e65100;
+    }
+
+    .scope3-title {
+      background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+      border-left-color: #4CAF50;
+      color: #2e7d32;
+    }
+
+    fieldset {
+      margin: 15px 0;
+      padding: 20px;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      background: #fafafa;
+      transition: all 0.3s;
+    }
+
+    fieldset:hover {
+      border-color: #1976d2;
+      background: #f5f9ff;
+    }
+
+    legend {
+      font-weight: bold;
+      padding: 5px 15px;
+      color: #1976d2;
+      font-size: 15px;
+      background: white;
+      border-radius: 4px;
+      border: 2px solid #1976d2;
+    }
+
+    label {
+      display: block;
+      margin: 12px 0 6px;
+      font-weight: 500;
+      color: #555;
+      font-size: 14px;
+    }
+
+    input, select, textarea {
+      padding: 10px 15px;
+      width: 100%;
+      max-width: 400px;
+      border: 2px solid #e0e0e0;
+      border-radius: 6px;
+      font-size: 14px;
+      transition: all 0.3s;
+      font-family: inherit;
+    }
+
+    textarea {
+      min-height: 100px;
+      resize: vertical;
+      max-width: 100%;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: #1976d2;
+      box-shadow: 0 0 0 3px rgba(25, 118, 210, 0.1);
+    }
+
+    .calculate-button {
+      margin: 30px 0;
+      text-align: center;
+    }
+
+    button {
+      padding: 12px 30px;
+      font-size: 16px;
+      font-weight: bold;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+      font-family: inherit;
+    }
+
+    .calc-btn {
+      background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+      color: white;
+      min-width: 250px;
+    }
+
+    .calc-btn:hover {
+      background: linear-gradient(135deg, #45a049 0%, #3d8b40 100%);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+    }
+
+    .result {
+      margin-top: 30px;
+    }
+
+    .tracking-section {
+      background: #fff9c4;
+      padding: 20px;
+      border-radius: 8px;
+      margin-top: 15px;
+      border: 2px solid #fbc02d;
+      box-shadow: 0 2px 8px rgba(251, 192, 45, 0.2);
+    }
+
+    .tracking-section h4 {
+      color: #f57f17;
+      margin-bottom: 10px;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tracking-section textarea {
+      background: white;
+      border: 2px solid #fbc02d;
+    }
+
+    .tracking-section small {
+      display: block;
+      margin-top: 8px;
+      color: #666;
+      font-size: 12px;
+    }
+
+    .note {
+      background: #e8f5e9;
+      padding: 15px;
+      border-radius: 8px;
+      border-left: 4px solid #4CAF50;
+      margin-top: 30px;
+      font-size: 13px;
+      color: #666;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 15px;
+    }
+
+    @media (max-width: 768px) {
+      .grid-2, .grid-3 {
+        grid-template-columns: 1fr;
+      }
+
+      .scope-buttons {
+        flex-direction: column;
+      }
+
+      .scope-btn {
+        width: 100%;
+      }
+
+      input, select, textarea {
+        max-width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="header">
+      <h1>🌍 โปรแกรมคำนวณการปล่อยก๊าซเรือนกระจก (GHG Tracking System)</h1>
+      <p>ระบบติดตามและคำนวณการปล่อยก๊าซเรือนกระจกตาม GHG Protocol (TGO Standard)</p>
+    </div>
+
+    <div class="content">
+      
+      <!-- เลือกเดือน/ปี -->
+      <div class="month-selector">
+        <label for="monthInput">📅 เลือกเดือน:</label>
+        <select id="monthInput">
+          <option value="">-- เลือกเดือน --</option>
+        </select>
+
+        <label for="yearInput">📆 เลือกปี (พ.ศ.):</label>
+        <select id="yearInput">
+          <option value="">-- เลือกปี --</option>
+        </select>
+      </div>
+
+      <!-- เลือก Scope -->
+      <div class="scope-selector">
+        <h3>🎯 เลือก Scope ที่ต้องการคำนวณ</h3>
+        <div class="scope-buttons">
+          <button class="scope-btn scope1" onclick="showScope('scope1')">
+            🔴 Scope 1<br>
+            <small>การปล่อยโดยตรง</small>
+          </button>
+          <button class="scope-btn scope2" onclick="showScope('scope2')">
+            🟡 Scope 2<br>
+            <small>พลังงานไฟฟ้า</small>
+          </button>
+          <button class="scope-btn scope3" onclick="showScope('scope3')">
+            🟢 Scope 3<br>
+            <small>การปล่อยทางอ้อม (15 หมวด)</small>
+          </button>
+        </div>
+      </div>
+
+      <!-- ======================== SCOPE 1 ======================== -->
+      <div id="scope1-section" class="scope-section">
+        <div class="scope-title scope1-title">🔴 Scope 1: การปล่อยก๊าซเรือนกระจกทางตรง (Direct GHG Emissions)</div>
+
+        <fieldset>
+          <legend>1.1 การเผาไหม้เชื้อเพลิงในยานพาหนะของบริษัท</legend>
+          
+          <label for="s1_fuelType">ชนิดเชื้อเพลิง:</label>
+          <select id="s1_fuelType">
+            <option value="diesel">ดีเซล (Diesel)</option>
+            <option value="gasoline">เบนซิน (Gasoline)</option>
+            <option value="gasohol95">แก๊สโซฮอล์ 95</option>
+            <option value="gasohol91">แก๊สโซฮอล์ 91</option>
+            <option value="e85">E85</option>
+            <option value="cng">CNG</option>
+            <option value="lpg">LPG (รถยนต์)</option>
+          </select>
+
+          <label for="s1_fuelAmount">ปริมาณเชื้อเพลิง (ลิตร หรือ kg):</label>
+          <input id="s1_fuelAmount" type="number" min="0" step="0.01" placeholder="เช่น 5000">
+        </fieldset>
+
+        <fieldset>
+          <legend>1.2 การเผาไหม้เชื้อเพลิงจากเครื่องจักร/อุปกรณ์</legend>
+          
+          <label for="s1_stationaryType">ชนิดเชื้อเพลิง:</label>
+          <select id="s1_stationaryType">
+            <option value="lpg">LPG (ก๊าซหุงต้ม)</option>
+            <option value="diesel">ดีเซล</option>
+            <option value="fuel_oil">น้ำมันเตา</option>
+            <option value="natural_gas">ก๊าซธรรมชาติ</option>
+          </select>
+
+          <label for="s1_stationaryAmount">ปริมาณเชื้อเพลิง (กก. หรือ ลิตร):</label>
+          <input id="s1_stationaryAmount" type="number" min="0" step="0.01" placeholder="เช่น 200">
+        </fieldset>
+
+        <fieldset>
+          <legend>1.3 การปล่อยก๊าซจากระบบบำบัดน้ำเสีย</legend>
+          
+          <label for="s1_wastewaterVolume">ปริมาณน้ำเสีย (ลูกบาศก์เมตร/เดือน):</label>
+          <input id="s1_wastewaterVolume" type="number" min="0" step="0.01" placeholder="เช่น 1000">
+        </fieldset>
+
+        <fieldset>
+          <legend>1.4 การปล่อยจากน้ำเสียของบุคลากร</legend>
+          
+          <div class="grid-2">
+            <div>
+              <label for="s1_numEmployees">จำนวนบุคลากร (คน):</label>
+              <input id="s1_numEmployees" type="number" min="0" step="1" placeholder="เช่น 500">
+            </div>
+            <div>
+              <label for="s1_workDays">จำนวนวันทำงาน/เดือน:</label>
+              <input id="s1_workDays" type="number" min="0" step="1" value="22" placeholder="เช่น 22">
+            </div>
+          </div>
+          
+          <small style="color: #666; margin-top: 5px; display: block;">
+            💡 คำนวณจาก: จำนวนคน × วันทำงาน × 0.0015 kgCO2e/คน/วัน
+          </small>
+        </fieldset>
+
+        <fieldset>
+          <legend>1.5 การรั่วไหลของสารทำความเย็น</legend>
+          
+          <label for="s1_refrigerantType">ชนิดสารทำความเย็น:</label>
+          <select id="s1_refrigerantType">
+            <option value="r22">R-22 (GWP: 1,810)</option>
+            <option value="r134a">R-134a (GWP: 1,430)</option>
+            <option value="r404a">R-404a (GWP: 3,922)</option>
+            <option value="r410a">R-410a (GWP: 2,088)</option>
+          </select>
+
+          <label for="s1_refrigerantAmount">ปริมาณที่เติม/รั่วไหล (กก.):</label>
+          <input id="s1_refrigerantAmount" type="number" min="0" step="0.01" placeholder="เช่น 5">
+        </fieldset>
+
+        <div class="calculate-button">
+          <button class="calc-btn" onclick="calculateScope('scope1')">📊 คำนวณ Scope 1</button>
+        </div>
+      </div>
+
+      <!-- ======================== SCOPE 2 ======================== -->
+      <div id="scope2-section" class="scope-section">
+        <div class="scope-title scope2-title">🟡 Scope 2: การปล่อยก๊าซเรือนกระจกทางอ้อมจากพลังงาน (Energy Indirect GHG Emissions)</div>
+
+        <fieldset>
+          <legend>2.1 การใช้ไฟฟ้าจากการไฟฟ้า</legend>
+          
+          <label for="s2_electricityAmount">ปริมาณการใช้ไฟฟ้า (kWh):</label>
+          <input id="s2_electricityAmount" type="number" min="0" step="0.01" placeholder="เช่น 50000">
+          
+          <label for="s2_electricitySource">แหล่งพลังงาน:</label>
+          <select id="s2_electricitySource">
+            <option value="grid">ไฟฟ้าจากระบบสายส่ง (Grid) - EF: 0.5213 kgCO2e/kWh</option>
+            <option value="solar">โซล่าเซลล์ (Solar) - EF: 0.05 kgCO2e/kWh</option>
+            <option value="wind">กังหันลม (Wind) - EF: 0.03 kgCO2e/kWh</option>
+            <option value="hybrid">แบบผสม - EF: 0.30 kgCO2e/kWh</option>
+          </select>
+        </fieldset>
+
+        <fieldset>
+          <legend>2.2 การซื้อไอน้ำ/ความร้อน (Steam/Heat)</legend>
+          
+          <label for="s2_steamAmount">ปริมาณไอน้ำ (ตัน หรือ GJ):</label>
+          <input id="s2_steamAmount" type="number" min="0" step="0.01" placeholder="เช่น 100">
+        </fieldset>
+
+        <div class="calculate-button">
+          <button class="calc-btn" onclick="calculateScope('scope2')">📊 คำนวณ Scope 2</button>
+        </div>
+      </div>
+
+      <!-- ======================== SCOPE 3 ======================== -->
+      <div id="scope3-section" class="scope-section">
+        <div class="scope-title scope3-title">🟢 Scope 3: การปล่อยก๊าซเรือนกระจกทางอ้อมอื่นๆ (Other Indirect GHG Emissions - 15 Categories)</div>
+
+        <fieldset>
+          <legend>3.1 สินค้าและบริการที่ซื้อ (Purchased Goods and Services)</legend>
+          <label for="s3_1_amount">มูลค่าการจัดซื้อ (บาท):</label>
+          <input id="s3_1_amount" type="number" min="0" step="0.01" placeholder="เช่น 500000">
+          <small style="color: #666; margin-top: 5px; display: block;">
+            💡 EF ประมาณ: 0.5 kgCO2e/บาท
+          </small>
+        </fieldset>
+
+        <fieldset>
+          <legend>3.2 สินทรัพย์ถาวร (Capital Goods)</legend>
+          <label for="s3_2_amount">มูลค่าสินทรัพย์ที่ซื้อ (บาท):</label>
+          <input id="s3_2_amount" type="number" min="0" step="0.01" placeholder="เช่น 1000000">
+          <small style="color: #666; margin-top: 5px; display: block;">
+            💡 EF ประมาณ: 0.3 kgCO2e/บาท
+          </small>
+        </fieldset>
+
+        <fieldset>
+          <legend>3.3 กิจกรรมที่เกี่ยวข้องกับเชื้อเพลิงและพลังงาน (Fuel and Energy Related Activities)</legend>
+          <label for="s3_3_amount">ปริมาณพลังงานที่ใช้นอกเหนือจาก Scope 1&2 (kWh):</label>
+          <input id="s3_3_amount" type="number" min="0" step="0.01" placeholder="เช่น 10000">
+          <small style="color: #666; margin-top: 5px; display: block;">
+            💡 EF ประมาณ: 0.1 kgCO2e/kWh
+          </small>
+        </fieldset>
+
+        <fieldset>
+          <legend>3.4 การขนส่งและกระจายสินค้าขาเข้า (Upstream Transportation & Distribution)</legend>
+          <div class="grid-2">
+            <div>
+              <label for="s3_4_distance">ระยะทางขนส่ง (กม.):</label>
+              <input id="s3_4_distance" type="number" min="0" step="0.01" placeholder="เช่น 5000">
+            </div>
+            <div>
+              <label for="s3_4_weight">น้ำหนักสินค้า (ตัน):</label>
+              <input id="s3_4_weight" type="number" min="0" step="0.01" placeholder="เช่น 50">
+            </div>
+          </div>
+          <small style="color: #666; margin-top: 5px; display: block;">
+            💡 EF ประมาณ: 0.12 kgCO2e/ตัน-กม. (รถบรรทุก)
+          </small>
+        </fieldset>
+
+        <fieldset>
+          <legend>3.5 ของเสียที่เกิดขึ้นจากการดำเนินงาน (Waste Generated in Operations)</legend>
+          <div class="grid-3">
+            <div>
+              <label for="s3_5_general">ขยะทั่วไป (กก.):</label>
+              <input id="s3_5_general" type="number" min="0" step="0.01" placeholder="เช่น 1000">
+            </div>
+            <div>
+              <label for="s3_5_recycle">ขยะรีไซเคิล (กก.):</label>
+              <input id="s3_5_recycle" type="number" min="0" step="0.01" placeholder="เช่น 500">
+            </div>
+            <div>
+              <label for="s3_5_hazard">ขยะอันตราย (กก.):</label>
+              <input id="s3_5_hazard" type="number" min="0" step="0.01" placeholder="เช่น 50">
+            </div>
+          </div>
+          <small style="color: #666; margin-top: 5px; display: block;">
+            💡 EF: ทั่วไป 1.0, รีไซเคิล 0.2, อันตราย 2.5 kgCO2e/kg
+          </small>
+        </fieldset>
+
+        <fieldset>
+          <legend>3.6 การเดินทางเพื่อธุรกิจ (Business Travel)</legend>
+          <div class="grid-3">
+            <div>
+              <label for="s3_6_flight">เที่ยวบิน (กม.):</label>
+              <input id="s3_6_flight" type="number" min="0" step="0.01" placeholder="เช่น 10000">
+            </div>
+            <div>
+              <label for="s3_6_car">รถยนต์ (กม.):</label>
+              <input id="s3_6_car" type="number" min="0" step="0.01" placeholder="เช่น 2000">
+            </div>
+            <div>
+              <label for="s3_6_hotel">จำนวนคืนโรงแรม:</label>
+              <input id="s3_6_hotel" type="number" min="0" step="1" placeholder="เช่น 20">
+            </div>
+          </div>
+          <small style="color: #666; margin-top: 5px; display: block;">
+            💡 EF: เครื่องบิน 0.18, รถยนต์ 0.20, โรงแรม 30 kgCO2e/หน่วย
+          </small>
+        </fieldset>
+
+        <fieldset>
+          <legend>3.7 การเดินทางของพนักงาน (Employee Commuting)</legend>
+          <div class="grid-3">
+            <div>
+              <label for="s3_7_employees">จำนวนพนักงาน (คน):</label>
+              <input id="s3_7_employees" type="number" min="0" step="1" placeholder="เช่น 500">
+            </div>
+            <div>
+              <label for="s3_7_avgDistance">ระยะทางเฉลี่ย/วัน (กม./คน):</label>
+              <input id="s3_7_avgDistance" type="number" min="0" step="0.1" placeholder="เช่น 20">
+            </div>
+            <div>
+              <label for="s3_7_workDays">จำนวนวันทำงาน/เดือน:</label>
+              <input id="s3_7_workDays" type="number" min="0" step="1" value="22" placeholder="22">
+            </div>
+          </div>
+          
+          <label for="s3_7_transportMode" style="margin-top: 10px;">ประเภทยานพาหนะส่วนใหญ่:</label>
+          <select id="s3_7_transportMode">
+            <option value="car">รถยนต์ส่วนตัว (EF: 0.20 kgCO2e/กม.)</option>
+            <option value="motorcycle">มอเตอร์ไซค์ (EF: 0.08 kgCO2e/กม.)</option>
+            <option value="bus">รถโดยสารประจำทาง (EF: 0.05 kgCO2e/กม.)</option>
+            <option value="bts">BTS/MRT (EF: 0.03 kgCO2e/กม.)</option>
+            <option value="van">รถตู้ (EF: 0.15 kgCO2e/กม.)</option>
+          </select>
+
+          <!-- ระบบ Tracking สำหรับการเดินทางของบุคลากร -->
+          <div class="tracking-section">
+            <h4>📝 ระบบ Tracking การเดินทางของบุคลากร</h4>
+            <textarea id="s3_7_tracking" placeholder="บันทึกรายละเอียดการติดตาม เช่น:
+- แบบสำรวจการเดินทางของพนักงาน (Employee Commute Survey)
+- สรุปผลการสำรวจ: รถยนต์ 40%, มอเตอร์ไซค์ 30%, รถโดยสาร 20%, อื่นๆ 10%
+- ระยะทางเฉลี่ย: บ้าน-ที่ทำงาน 15 กม./ทาง (ไป-กลับ 30 กม./วัน)
+- มาตรการลด: จัดรถรับส่ง, ส่งเสริม Carpool, Work from Home 1 วัน/สัปดาห์
+- วันที่สำรวจ: 
+- ผู้รับผิดชอบ:
+- หมายเหตุพิเศษ:"></textarea>
+            <small>
+              💡 <strong>คำแนะนำ:</strong> บันทึกวิธีการเก็บข้อมูล, แหล่งข้อมูล, ผลสำรวจ, และมาตรการลดการปล่อย
+            </small>
+          </div>
+
+          <small style="color: #666; margin-top: 10px; display: block;">
+            💡 สูตร: จำนวนพนักงาน ×  ระยะทาง/วัน × วันทำงาน × EF ตามประเภทยานพาหนะ
+          </small>
+        </fieldset>
+
+        <fieldset>
+          <legend>3.8 สินทรัพย์ที่เช่า (Upstream Leased Assets)</legend>
+          <label for="s3_8_area">พื้นที่เช่า (ตร.ม.):</label>
+          <input id="s3_8_area" type="number" min="0" step="0.01" placeholder="เช่น 1000">
+          <small style="color: #666; margin-top: 5px; display: block;">
+            💡 EF ประมาณ: 50 kgCO2e/ตร.ม./ปี
+          </small>
+        </fieldset>
+
+        <fieldset>
+          <legend>3.9 การขนส่งและกระจายสินค้าขาออก (Downstream Transportation & Distribution)</legend>
+          <div class="grid-2">
+            <div>
+              <label for="s3_9_distance">ระยะทางขนส่ง (กม.):</label>
+              <input id="s3_9_distance" type="number" min="0" step="0.01" placeholder="เช่น 3000">
+            </div>
+            <div>
+              <label for="s3_9_weight">น้ำหนักสินค้า (ตัน):</label>
+              <input id="s3_9_weight" type="number" min="0" step="0.01" placeholder="เช่น 30">
+            </div>
+          </div>
+          <small style="color: #666; margin-top: 5px; display: block;">
+            💡 EF ประมาณ: 0.12 kgCO2e/ตัน-กม.
+          </small>
+        </fieldset>
+
+        <fieldset>
+          <legend>3.10 การแปรรูปผลิตภัณฑ์ที่ขาย (Processing of Sold Products)</legend>
+          <label for="s3_10_amount">ปริมาณผลิตภัณฑ์ (ตัน):</label>
+          <input id="s3_10_amount" type="number" min="0" step="0.01" placeholder="เช่น 100">
+          <small style="color: #666; margin-top: 5px; display: block;">
+            💡 EF ประมาณ: 200 kgCO2e/ตัน (ขึ้นกับประเภทสินค้า)
+          </small>
+        </fieldset>
+
+        <fieldset>
+          <legend>3.11 การใช้งานผลิตภัณฑ์ที่ขาย (Use of Sold Products)</legend>
+          <div class="grid-2">
+            <div>
+              <label for="s3_11_products">จำนวนผลิตภัณฑ์ที่ขาย (ชิ้น):</label>
+              <input id="s3_11_products" type="number" min="0" step="1" placeholder="เช่น 10000">
+            </div>
+            <div>
+              <label for="s3_11_energy">พลังงานเฉลี่ย/ชิ้น/ปี (kWh):</label>
+              <input id="s3_11_energy" type="number" min="0" step="0.01" placeholder="เช่น 100">
+            </div>
+          </div>
+          <label for="s3_11_lifetime">อายุการใช้งาน (ปี):</label>
+          <input id="s3_11_lifetime" type="number" min="0" step="1" value="5" placeholder="เช่น 5">
+          <small style="color: #666; margin-top: 5px; display: block;">
+            💡 EF ไฟฟ้า: 0.5213 kgCO2e/kWh
+          </small>
+        </fieldset>
+
+        <fieldset>
+          <legend>3.12 การจัดการผลิตภัณฑ์หมดอายุ (End-of-Life Treatment of Sold Products)</legend>
+          <div class="grid-2">
+            <div>
+              <label for="s3_12_landfill">ฝังกลบ (กก.):</label>
+              <input id="s3_12_landfill" type="number" min="0" step="0.01" placeholder="เช่น 500">
+            </div>
+            <div>
+              <label for="s3_12_recycle">รีไซเคิล (กก.):</label>
+              <input id="s3_12_recycle" type="number" min="0" step="0.01" placeholder="เช่น 300">
+            </div>
+          </div>
+          <label for="s3_12_incinerate">เผา (กก.):</label>
+          <input id="s3_12_incinerate" type="number" min="0" step="0.01" placeholder="เช่น 100">
+          <small style="color: #666; margin-top: 5px; display: block;">
+            💡 EF: ฝังกลบ 1.5, รีไซเคิล 0.2, เผา 0.8 kgCO2e/kg
+          </small>
+        </fieldset>
+
+        <fieldset>
+          <legend>3.13 สินทรัพย์ที่ให้เช่า (Downstream Leased Assets)</legend>
+          <label for="s3_13_area">พื้นที่ให้เช่า (ตร.ม.):</label>
+          <input id="s3_13_area" type="number" min="0" step="0.01" placeholder="เช่น 500">
+          <small style="color: #666; margin-top: 5px; display: block;">
+            💡 EF ประมาณ: 50 kgCO2e/ตร.ม./ปี
+          </small>
+        </fieldset>
+
+        <fieldset>
+          <legend>3.14 แฟรนไชส์ (Franchises)</legend>
+          <div class="grid-2">
+            <div>
+              <label for="s3_14_branches">จำนวนสาขา:</label>
+              <input id="s3_14_branches" type="number" min="0" step="1" placeholder="เช่น 10">
+            </div>
+            <div>
+              <label for="s3_14_avgEmission">การปล่อยเฉลี่ย/สาขา/เดือน (kgCO2e):</label>
+              <input id="s3_14_avgEmission" type="number" min="0" step="0.01" value="5000" placeholder="5000">
+            </div>
+          </div>
+          <small style="color: #666; margin-top: 5px; display: block;">
+            💡 ใช้ข้อมูลจากสาขาตัวอย่างหรือค่าเฉลี่ยอุตสาหกรรม
+          </small>
+        </fieldset>
+
+        <fieldset>
+          <legend>3.15 การลงทุน (Investments)</legend>
+          <label for="s3_15_amount">มูลค่าการลงทุน (บาท):</label>
+          <input id="s3_15_amount" type="number" min="0" step="0.01" placeholder="เช่น 5000000">
+          <label for="s3_15_type">ประเภทการลงทุน:</label>
+          <select id="s3_15_type">
+            <option value="equity">หุ้น (Equity)</option>
+            <option value="debt">หนี้ (Debt)</option>
+            <option value="project">โครงการ (Project Finance)</option>
+            <option value="managed">กองทุน (Managed Investment)</option>
+          </select>
+          <small style="color: #666; margin-top: 5px; display: block;">
+            💡 EF ประมาณ: 0.0001 kgCO2e/บาท (ขึ้นกับประเภท)
+          </small>
+        </fieldset>
+
+        <div class="calculate-button">
+          <button class="calc-btn" onclick="calculateScope('scope3')">📊 คำนวณ Scope 3</button>
+        </div>
+      </div>
+
+      <!-- ผลลัพธ์ -->
+      <div id="output" class="result"></div>
+
+      <!-- หมายเหตุ -->
+      <div class="note">
+        <strong>⚠️ หมายเหตุ:</strong> 
+        <ul style="margin-top: 8px; padding-left: 20px;">
+          <li>เลือก Scope ที่ต้องการคำนวณ แล้วกรอกข้อมูลในแต่ละหมวด</li>
+          <li>กดปุ่ม "คำนวณ" เพื่อเพิ่มข้อมูลรายเดือน</li>
+          <li>ค่า Emission Factor (EF) อ้างอิงจาก TGO Thailand</li>
+          <li>GWP (Global Warming Potential) ใช้ค่าจาก IPCC AR5</li>
+          <li><strong>ระบบ Tracking</strong> สำหรับการเดินทางของบุคลากร (Scope 3.7) ช่วยบันทึกวิธีการเก็บข้อมูลและมาตรการลดการปล่อย</li>
+        </ul>
+        <br>
+        <strong>📚 แหล่งข้อมูลอ้างอิง:</strong>
+        <ul style="margin-top: 5px; padding-left: 20px;">
+          <li>TGO - Thailand Greenhouse Gas Management Organization</li>
+          <li>GHG Protocol - Corporate Value Chain (Scope 3) Standard</li>
+          <li>IPCC - Intergovernmental Panel on Climate Change</li>
+          <li>DEFRA - UK Government GHG Conversion Factors</li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
